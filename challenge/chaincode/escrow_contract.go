@@ -19,86 +19,66 @@ type Asset struct {
 	Buyer  string `json:"Buyer"`
 }
 
+// RegisterAsset creates a new asset
 func (s *EscrowContract) RegisterAsset(ctx contractapi.TransactionContextInterface, assetID string, owner string, value string) error {
 
-	exists, _ := s.AssetExists(ctx, assetID)
+	// TODO: Check if asset already exists
 
-	if exists {
-		return fmt.Errorf("asset already exists")
-	}
+	// TODO: Create asset with Status = "CREATED"
 
-	asset := Asset{
-		ID:     assetID,
-		Owner:  owner,
-		Value:  value,
-		Status: "CREATED",
-	}
+	// TODO: Save to ledger
 
-	assetJSON, _ := json.Marshal(asset)
-
-	return ctx.GetStub().PutState(assetID, assetJSON)
+	return nil
 }
 
+// CreateEscrow locks asset for a buyer
 func (s *EscrowContract) CreateEscrow(ctx contractapi.TransactionContextInterface, assetID string, buyer string) error {
 
-	assetJSON, err := ctx.GetStub().GetState(assetID)
+	// TODO: Fetch asset from ledger
 
-	if err != nil || assetJSON == nil {
-		return fmt.Errorf("asset not found")
-	}
+	// TODO: If not found → return error
 
-	var asset Asset
-	json.Unmarshal(assetJSON, &asset)
+	// TODO: If already in escrow → return error
 
-	if asset.Status == "ESCROW" {
-		return fmt.Errorf("asset already in escrow")
-	}
+	// TODO: Update:
+	// Status = "ESCROW"
+	// Buyer = buyer
 
-	asset.Status = "ESCROW"
-	asset.Buyer = buyer
+	// TODO: Save updated asset
 
-	updatedJSON, _ := json.Marshal(asset)
-
-	return ctx.GetStub().PutState(assetID, updatedJSON)
+	return nil
 }
 
+// ReleaseEscrow transfers ownership to buyer
 func (s *EscrowContract) ReleaseEscrow(ctx contractapi.TransactionContextInterface, assetID string) error {
 
-	assetJSON, err := ctx.GetStub().GetState(assetID)
+	// TODO: Fetch asset
 
-	if err != nil || assetJSON == nil {
-		return fmt.Errorf("asset not found")
-	}
+	// TODO: Validate asset exists
 
-	var asset Asset
-	json.Unmarshal(assetJSON, &asset)
+	// TODO: Ensure Status == "ESCROW"
 
-	if asset.Status != "ESCROW" {
-		return fmt.Errorf("asset not in escrow")
-	}
+	// TODO: Transfer ownership:
+	// Owner = Buyer
 
-	asset.Owner = asset.Buyer
-	asset.Status = "TRANSFERRED"
+	// TODO: Update Status = "TRANSFERRED"
 
-	updatedJSON, _ := json.Marshal(asset)
+	// TODO: Save asset
 
-	return ctx.GetStub().PutState(assetID, updatedJSON)
+	return nil
 }
 
+// GetAsset returns asset details
 func (s *EscrowContract) GetAsset(ctx contractapi.TransactionContextInterface, assetID string) (*Asset, error) {
 
-	assetJSON, err := ctx.GetStub().GetState(assetID)
+	// TODO: Fetch asset
 
-	if err != nil || assetJSON == nil {
-		return nil, fmt.Errorf("asset not found")
-	}
+	// TODO: Return error if not found
 
-	var asset Asset
-	json.Unmarshal(assetJSON, &asset)
-
-	return &asset, nil
+	return nil, nil
 }
 
+// AssetExists checks if asset exists
 func (s *EscrowContract) AssetExists(ctx contractapi.TransactionContextInterface, assetID string) (bool, error) {
 
 	data, err := ctx.GetStub().GetState(assetID)
